@@ -1,0 +1,185 @@
+/* ── Module Reader ── */
+.page  { display: flex; flex-direction: column; gap: 1.25rem; max-width: 840px; }
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.headerRight { display: flex; gap: 0.375rem; flex-wrap: wrap; }
+.title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+/* Module meta bar */
+.hero {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0.875rem 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+.heroTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.heroLabel {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--blue-600);
+}
+.heroText {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Objectives */
+.objectiveBox {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.125rem;
+}
+.objectiveTitle {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--blue-600);
+  margin-bottom: 0.4rem;
+}
+.objectiveList {
+  margin: 0;
+  padding-left: 1.125rem;
+  color: var(--text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* Read progress bar */
+.readBar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.625rem 1rem;
+}
+.readBarLabel {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+/* Scrollable content */
+.content {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.75rem;
+  max-height: 62vh;
+  overflow-y: auto;
+  line-height: 1.8;
+  font-size: 0.9375rem;
+  color: var(--text-primary);
+}
+
+/* Prose */
+.content h1, .content h2, .content h3 {
+  color: var(--text-primary);
+  margin: 1.5rem 0 0.5rem;
+}
+.content h1 { font-size: 1.25rem; }
+.content h2 { font-size: 1.0625rem; }
+.content h3 { font-size: 0.9375rem; }
+
+/* Custom lesson HTML classes */
+.content :global(.lessonShell) {
+  display: flex; flex-direction: column; gap: 1rem;
+}
+.content :global(.lessonIntro) {
+  background: var(--blue-50);
+  border: 1px solid var(--blue-100);
+  border-radius: var(--radius);
+  padding: 1rem 1.125rem;
+}
+.content :global(.lessonEyebrow) {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--blue-600);
+  margin-bottom: 0.375rem;
+}
+.content :global(.lessonIntro) h3,
+.content :global(.lessonSection) h3 {
+  margin: 0 0 0.375rem;
+  color: var(--text-primary);
+}
+.content :global(.lessonIntro) p,
+.content :global(.lessonSection) p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+.content :global(.lessonSection) {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.875rem 1rem;
+}
+.content :global(.lessonSection) ul { margin: 0.375rem 0 0; padding-left: 1.1rem; }
+.content :global(.lessonSection) li { margin-bottom: 0.3rem; }
+.content :global(.lessonBody)       { display: flex; flex-direction: column; gap: 0.5rem; }
+.content :global(.lessonBody) h2,
+.content :global(.lessonBody) h3    { margin: 0.2rem 0 0.375rem; }
+.content :global(.lessonBody) p     { margin-bottom: 0.625rem; }
+.content :global(.lessonBody) ul    { margin: 0.2rem 0 0.75rem; padding-left: 1.2rem; }
+.content p   { margin-bottom: 0.875rem; }
+.content ul,
+.content ol  { padding-left: 1.5rem; margin-bottom: 0.875rem; }
+.content li  { margin-bottom: 0.3rem; }
+.content strong { color: var(--text-primary); font-weight: 600; }
+.content a   { color: var(--blue-600); }
+.content a:hover { color: var(--blue-700); }
+.content blockquote {
+  border-left: 3px solid var(--blue-300);
+  padding: 0.75rem 1rem 0.75rem 1rem;
+  color: var(--text-secondary);
+  margin: 1.25rem 0;
+  background: var(--blue-50);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.content code {
+  background: var(--navy-100);
+  border-radius: var(--radius-xs);
+  padding: 0.1em 0.375em;
+  font-size: 0.875em;
+  border: 1px solid var(--border);
+  color: var(--navy-800);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}

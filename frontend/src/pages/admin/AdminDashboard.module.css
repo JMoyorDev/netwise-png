@@ -1,0 +1,54 @@
+/* ── Admin Dashboard ── */
+.page { display: flex; flex-direction: column; gap: 1.5rem; }
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0.875rem;
+}
+.statLink { text-decoration: none; display: block; }
+.statLink:hover .statCard {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+
+.statCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.25rem;
+  gap: 0.875rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+.statTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.statIcon {
+  width: 40px; height: 40px;
+  border-radius: var(--radius);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.125rem;
+}
+.statArrow { font-size: 0.75rem; color: var(--text-muted); }
+.statValue { font-size: 2rem; font-weight: 800; color: var(--text-primary); line-height: 1; letter-spacing: -0.04em; }
+.statLabel { font-size: 0.8125rem; color: var(--text-secondary); font-weight: 500; }
+
+.actionsCard {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+}
+.cardTitle { font-size: 0.9375rem; font-weight: 700; margin-bottom: 0.875rem; }
+.actions   { display: flex; gap: 0.625rem; flex-wrap: wrap; }
