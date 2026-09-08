@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router-dom'
-import { Sun, Moon } from 'lucide-react'
+import { Sun, Moon, Menu, X } from 'lucide-react'
 import { useTheme } from '../../hooks/useTheme'
 import styles from './Topbar.module.css'
 
@@ -17,7 +17,7 @@ const pageTitles = {
   '/admin/profile':  'My Profile',
 }
 
-export default function Topbar({ admin }) {
+export default function Topbar({ admin, onMenu, menuOpen }) {
   const { pathname } = useLocation()
   const { isDark, toggle } = useTheme()
 
@@ -30,6 +30,14 @@ export default function Topbar({ admin }) {
       <h1 className={styles.title}>{title}</h1>
 
       <div className={styles.right}>
+        <button
+          className={styles.menuToggle}
+          onClick={onMenu}
+          aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+          title={menuOpen ? 'Close navigation' : 'Open navigation'}
+        >
+          {menuOpen ? <X size={18} /> : <Menu size={18} />}
+        </button>
         {admin && <span className="chip chip-yellow">Admin Mode</span>}
 
         <button

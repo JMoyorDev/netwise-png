@@ -23,7 +23,7 @@ const adminNav = [
   { to: '/profile',        label: 'Profile',  Icon: User },
 ]
 
-export default function Sidebar({ admin }) {
+export default function Sidebar({ admin, open = false, onClose }) {
   const { signOut, profile } = useAuth()
   const nav = admin ? adminNav : userNav
 
@@ -32,7 +32,7 @@ export default function Sidebar({ admin }) {
     : '?'
 
   return (
-    <aside className={styles.sidebar}>
+    <aside className={`${styles.sidebar} ${open ? styles.open : ''}`}>
       {/* Brand */}
       <div className={styles.brand}>
         <div className={styles.logo}>
@@ -54,6 +54,7 @@ export default function Sidebar({ admin }) {
             className={({ isActive }) =>
               `${styles.navLink} ${isActive ? styles.active : ''}`
             }
+            onClick={onClose}
           >
             <span className={styles.icon}><Icon size={16} strokeWidth={2} /></span>
             {label}
@@ -63,7 +64,7 @@ export default function Sidebar({ admin }) {
 
       {/* Footer */}
       <div className={styles.footer}>
-        <NavLink to="/profile" className={styles.userInfo} title="Edit profile">
+        <NavLink to="/profile" className={styles.userInfo} title="Edit profile" onClick={onClose}>
           <div className={styles.avatar}>
             {profile?.avatar_url
               ? <img src={profile.avatar_url} alt="Avatar" className={styles.avatarImg} />
