@@ -149,6 +149,7 @@
 /* ── Reset ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
+body { overflow-x: hidden; }
 
 body {
   font-family: var(--font-sans);
@@ -232,6 +233,11 @@ img { max-width: 100%; }
 
 .btn-sm   { padding: 0.4rem 0.75rem; font-size: 0.8125rem; border-radius: var(--radius); }
 .btn-full { width: 100%; justify-content: center; }
+
+@media (max-width: 480px) {
+  .btn { white-space: normal; min-height: 2.25rem; }
+  .container { padding-left: 1rem; padding-right: 1rem; }
+}
 
 /* ════════════════════════════════════════
    CARDS

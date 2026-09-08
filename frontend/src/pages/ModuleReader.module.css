@@ -101,7 +101,10 @@
   line-height: 1.8;
   font-size: 0.9375rem;
   color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
+.content pre, .content table { max-width: 100%; overflow-x: auto; }
+.content pre { white-space: pre-wrap; word-break: break-word; }
 
 /* Prose */
 .content h1, .content h2, .content h3 {

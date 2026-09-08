@@ -159,3 +159,13 @@
 .resourceTitle { font-weight: 600; margin-bottom: 0.3rem; font-size: 0.9rem; }
 .resourceDesc  { font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 0.625rem; line-height: 1.55; }
 .resourceLink  { font-size: 0.8125rem; color: var(--blue-600); font-weight: 600; }
+
+@media (max-width: 640px) {
+  .hero { padding: 1.25rem; gap: 1.25rem; }
+  .heroContent { min-width: 0; width: 100%; }
+  .heroRight { width: 100%; }
+  .focusCard { min-width: 0; width: 100%; }
+  .heroStats { justify-content: space-between; gap: 0.5rem; width: 100%; }
+  .stat { min-width: 0; flex: 1; }
+  .tipsGrid, .modulesGrid, .resourcesGrid { grid-template-columns: minmax(0, 1fr); }
+}

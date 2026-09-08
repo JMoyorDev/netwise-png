@@ -82,3 +82,12 @@
   color: var(--green-600);
   font-weight: 700;
 }
+
+@media (max-width: 640px) {
+  .modSelect { align-items: stretch; flex-direction: column; width: 100%; }
+  .modLabel { white-space: normal; }
+  .select { width: 100%; min-width: 0; }
+  .qHeader { gap: 0.5rem; }
+  .qText { min-width: 0; overflow-wrap: anywhere; }
+  .qActions { margin-left: auto; }
+}
