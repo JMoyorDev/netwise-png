@@ -147,8 +147,9 @@ export function AuthProvider({ children }) {
 
   async function signInWithGoogle(redirectTo = '/dashboard', promptAccountSelection = false) {
     assertSupabaseReady()
+    const appUrl = (import.meta.env.VITE_APP_URL || window.location.origin).replace(/\/$/, '')
     const options = {
-      redirectTo: `${window.location.origin}${redirectTo}`,
+      redirectTo: `${appUrl}${redirectTo}`,
     }
 
     if (promptAccountSelection) {
@@ -172,8 +173,9 @@ export function AuthProvider({ children }) {
 
   // Sends a password reset email via Supabase
   async function resetPassword(email) {
+    const appUrl = (import.meta.env.VITE_APP_URL || window.location.origin).replace(/\/$/, '')
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: `${appUrl}/reset-password`,
     })
     if (error) throw error
   }
@@ -184,10 +186,17 @@ export function AuthProvider({ children }) {
     if (error) throw error
   }
 
+  async function getFreshSession() {
+    const { data, error } = await supabase.auth.refreshSession()
+    if (error) throw error
+    if (!data.session) throw new Error('Your session has expired. Please sign in again.')
+    return data.session
+  }
+
   // Update display name and/or avatar_url via the backend API
   async function updateProfile(fields) {
     const API = import.meta.env.VITE_API_URL || 'http://localhost:3001'
-    const { data: { session } } = await supabase.auth.getSession()
+    const session = await getFreshSession()
     const res = await fetch(`${API}/api/users/me`, {
       method: 'PATCH',
       headers: {
@@ -207,6 +216,7 @@ export function AuthProvider({ children }) {
 
   // Upload an avatar image to Supabase Storage and return the public URL
   async function uploadAvatar(file) {
+    await getFreshSession()
     const ext  = file.name.split('.').pop()
     const path = `${user.id}/avatar.${ext}`
     const { error: uploadError } = await supabase.storage
