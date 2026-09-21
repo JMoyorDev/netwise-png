@@ -66,13 +66,12 @@ export default function SessionGuard() {
     startCountdown()
   }, [])
 
-  const handleTimeout = useCallback(() => {
+  const handleTimeout = useCallback(async () => {
     stopCountdown()
     saveSnapshot(location.pathname, location.search)
-    setPhase('locked')
-    setPassword('')
-    setError('')
-  }, [location.pathname, location.search])
+    await signOut()
+    navigate('/login', { replace: true })
+  }, [location.pathname, location.search, navigate, signOut])
 
   const handleActivity = useCallback(() => {
     if (phase === 'warning') { stopCountdown(); setPhase('idle') }

@@ -22,8 +22,8 @@ export function assertSupabaseReady() {
   }
 }
 
-// Keep auth sessions in-memory only for this session so opening the app
-// does not silently restore a previous account on startup.
+// Persist active sessions for the remember-me flow. SessionGuard explicitly
+// signs out on idle timeout so an expired session cannot be restored later.
 export const supabase = supabaseUrl && supabaseAnonKey
   ? createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
