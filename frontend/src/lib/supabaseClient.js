@@ -22,12 +22,11 @@ export function assertSupabaseReady() {
   }
 }
 
-// Persist active sessions for the remember-me flow. SessionGuard explicitly
-// signs out on idle timeout so an expired session cannot be restored later.
+// Keep sessions in memory only. A new tab or browser restart must require sign-in.
 export const supabase = supabaseUrl && supabaseAnonKey
   ? createClient(supabaseUrl, supabaseAnonKey, {
       auth: {
-        persistSession: true,
+        persistSession: false,
         autoRefreshToken: true,
         detectSessionInUrl: true,
       },
