@@ -2,6 +2,18 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { assertSupabaseReady, supabase } from '../lib/supabaseClient'
 
 const AuthContext = createContext(null)
+const PRODUCTION_API_URL = 'https://netwise-png-api.onrender.com'
+
+function getApiUrl() {
+  const configuredUrl = import.meta.env.VITE_API_URL?.trim()
+  const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+
+  if (configuredUrl && (isLocalhost || !/localhost|127\.0\.0\.1/.test(configuredUrl))) {
+    return configuredUrl.replace(/\/$/, '')
+  }
+
+  return isLocalhost ? (configuredUrl || 'http://localhost:3001') : PRODUCTION_API_URL
+}
 
 function formatAuthError(error, fallbackMessage) {
   const message = error?.message || ''
@@ -195,7 +207,7 @@ export function AuthProvider({ children }) {
 
   // Update display name and/or avatar_url via the backend API
   async function updateProfile(fields) {
-    const API = import.meta.env.VITE_API_URL || 'http://localhost:3001'
+    const API = getApiUrl()
     const session = await getFreshSession()
     const res = await fetch(`${API}/api/users/me`, {
       method: 'PATCH',
