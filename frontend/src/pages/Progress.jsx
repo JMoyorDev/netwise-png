@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useProgress } from '../hooks/useProgress'
 import { BookOpen, CheckSquare, FlaskConical, Award, BarChart2 } from 'lucide-react'
+import { getModuleImage } from '../lib/moduleImages'
 import styles from './Progress.module.css'
 
 export default function Progress() {
@@ -61,7 +62,12 @@ export default function Progress() {
                 return (
                   <tr key={mod.id}>
                     <td style={{ color: 'var(--text-muted)' }}>{idx + 1}</td>
-                    <td style={{ fontWeight: 600 }}>{mod.title}</td>
+                    <td>
+                      <div className={styles.moduleCell}>
+                        {getModuleImage(mod) && <img src={getModuleImage(mod)} alt="" className={styles.moduleImage} />}
+                        <span>{mod.title}</span>
+                      </div>
+                    </td>
                     <td><span className="chip chip-blue">{mod.category || '—'}</span></td>
                     <td style={{ color: read  ? 'var(--green-600)' : 'var(--text-muted)' }}>{read  ? 'Yes' : '—'}</td>
                     <td>{score !== null ? `${score}%` : '—'}</td>

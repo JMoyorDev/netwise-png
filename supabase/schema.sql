@@ -158,13 +158,8 @@ CREATE POLICY "Admin: delete modules"
   USING (public.is_admin());
 
 -- ── quizzes ──────────────────────────────────────────────────
--- Authenticated users can read questions (correct_answer exposed
--- at the row level — scoring is done server-side in the backend).
--- Only admins can write.
-
-CREATE POLICY "Authenticated: read quizzes"
-  ON public.quizzes FOR SELECT
-  USING (auth.uid() IS NOT NULL);
+-- Quiz rows are served through the authenticated backend API so the
+-- correct answer is never exposed to regular clients.
 
 CREATE POLICY "Admin: insert quizzes"
   ON public.quizzes FOR INSERT
@@ -195,18 +190,12 @@ CREATE POLICY "Users: read own progress"
   ON public.progress FOR SELECT
   USING (user_id = auth.uid() OR public.is_admin());
 
-CREATE POLICY "Users: insert own progress"
-  ON public.progress FOR INSERT
-  WITH CHECK (user_id = auth.uid());
-
-CREATE POLICY "Users: update own progress"
-  ON public.progress FOR UPDATE
-  USING (user_id = auth.uid())
-  WITH CHECK (user_id = auth.uid());
-
 CREATE POLICY "Admin: delete progress"
   ON public.progress FOR DELETE
   USING (public.is_admin());
+
+REVOKE SELECT, INSERT, UPDATE, DELETE ON public.quizzes FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON public.quizzes TO service_role;
 
 
 -- ============================================================

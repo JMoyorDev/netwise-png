@@ -46,6 +46,14 @@
   line-height: 1.6;
   margin: 0;
 }
+.lessonImage {
+  display: block;
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
 
 /* Objectives */
 .objectiveBox {

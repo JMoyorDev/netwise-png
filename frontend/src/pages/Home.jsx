@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
 import { useProgress } from '../hooks/useProgress'
 import { KeyRound, ShieldAlert, Smartphone, Wifi, Ban, HardDrive, Lock } from 'lucide-react'
+import { getModuleImage, HOME_HERO_IMAGE } from '../lib/moduleImages'
 import styles from './Home.module.css'
 
 const SCAM_ALERTS = [
@@ -42,6 +43,11 @@ export default function Home() {
 
       {/* Hero */}
       <div className={styles.hero}>
+        <img
+          src={HOME_HERO_IMAGE}
+          alt="Learner checking a suspicious message at a Papua New Guinea market"
+          className={styles.heroImage}
+        />
         <div className={styles.heroContent}>
           <div className={styles.heroBadge}>Security learning hub</div>
           <h2 className={styles.heroTitle}>
@@ -112,6 +118,7 @@ export default function Home() {
 
               return locked ? (
                 <div key={mod.id} className={`card ${styles.moduleCard} ${styles.lockedCard}`}>
+                  {getModuleImage(mod) && <img src={getModuleImage(mod)} alt="" className={styles.moduleImage} />}
                   <div className={styles.moduleTop}>
                     <span className="chip chip-blue">{mod.category || 'Cybersecurity'}</span>
                     <span className="chip chip-gray">
@@ -123,6 +130,7 @@ export default function Home() {
                 </div>
               ) : (
                 <Link key={mod.id} to={`/modules/${mod.id}`} className={`card ${styles.moduleCard}`}>
+                  {getModuleImage(mod) && <img src={getModuleImage(mod)} alt="" className={styles.moduleImage} />}
                   <div className={styles.moduleTop}>
                     <span className="chip chip-blue">{mod.category || 'Cybersecurity'}</span>
                     {done       && <span className="chip chip-green">Completed</span>}

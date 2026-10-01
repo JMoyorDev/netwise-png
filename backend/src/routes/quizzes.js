@@ -10,14 +10,26 @@ router.get('/', requireAuth, async (req, res) => {
   const { module_id } = req.query
   if (!module_id) return res.status(400).json({ error: 'module_id query param is required.' })
 
+  const select = req.profile.role === 'admin'
+    ? '*'
+    : 'id, module_id, question, option_a, option_b, option_c, option_d'
   const { data, error } = await supabase
     .from('quizzes')
-    .select('id, module_id, question, option_a, option_b, option_c, option_d')
+    .select(select)
     .eq('module_id', module_id)
     .order('id')
 
   if (error) return res.status(500).json({ error: error.message })
   res.json(data)
+})
+
+router.get('/count', requireAuth, requireAdmin, async (_req, res) => {
+  const { count, error } = await supabase
+    .from('quizzes')
+    .select('id', { count: 'exact', head: true })
+
+  if (error) return res.status(500).json({ error: error.message })
+  res.json({ count: count || 0 })
 })
 
 // ── GET /api/quizzes/:id ──────────────────────────────────────────────────────
@@ -68,10 +80,12 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
 // Accepts answers, computes score, upserts progress row, returns score.
 router.post('/submit', requireAuth, async (req, res) => {
   const { module_id, answers } = req.body
-  // answers: { [questionId]: selectedOptionValue }
+  const parsedModuleId = Number(module_id)
 
-  if (!module_id) return res.status(400).json({ error: 'module_id is required.' })
-  if (!answers || typeof answers !== 'object') {
+  if (!Number.isInteger(parsedModuleId) || parsedModuleId < 1) {
+    return res.status(400).json({ error: 'A valid module_id is required.' })
+  }
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers)) {
     return res.status(400).json({ error: 'answers object is required.' })
   }
 
@@ -79,7 +93,7 @@ router.post('/submit', requireAuth, async (req, res) => {
   const { data: questions, error: qErr } = await supabase
     .from('quizzes')
     .select('id, correct_answer')
-    .eq('module_id', module_id)
+    .eq('module_id', parsedModuleId)
 
   if (qErr) return res.status(500).json({ error: qErr.message })
   if (!questions.length) return res.status(404).json({ error: 'No questions for this module.' })
@@ -93,30 +107,44 @@ router.post('/submit', requireAuth, async (req, res) => {
   const passed = score >= 80
 
   // Fetch existing progress to check module_read
-  const { data: existing } = await supabase
+  const { data: existing, error: progressReadError } = await supabase
     .from('progress')
     .select('id, module_read')
     .eq('user_id', req.user.id)
-    .eq('module_id', module_id)
+    .eq('module_id', parsedModuleId)
     .maybeSingle()
 
+  if (progressReadError) return res.status(500).json({ error: progressReadError.message })
+
   const moduleRead = existing?.module_read ?? false
+  const correctQuestionIds = questions
+    .filter(question => answers[question.id] === question.correct_answer)
+    .map(question => question.id)
+  const correctSet = new Set(correctQuestionIds)
+  const badgeEarned = moduleRead && (passed || existing?.badge_earned === true)
   const progressPayload = {
     user_id:      req.user.id,
-    module_id:    parseInt(module_id),
+    module_id:    parsedModuleId,
     quiz_score:   score,
     quiz_passed:  passed,
-    badge_earned: passed && moduleRead,
+    badge_earned: badgeEarned,
     module_read:  moduleRead,
   }
 
-  if (existing) {
-    await supabase.from('progress').update(progressPayload).eq('id', existing.id)
-  } else {
-    await supabase.from('progress').insert(progressPayload)
-  }
+  const { error: progressError } = await supabase
+    .from('progress')
+    .upsert(progressPayload, { onConflict: 'user_id,module_id' })
 
-  res.json({ score, passed, correct, total: questions.length, badge_earned: passed && moduleRead })
+  if (progressError) return res.status(500).json({ error: progressError.message })
+
+  res.json({
+    score,
+    passed,
+    correct,
+    total: questions.length,
+    badge_earned: badgeEarned,
+    correct_question_ids: [...correctSet],
+  })
 })
 
 // ── PUT /api/quizzes/:id ──────────────────────────────────────────────────────

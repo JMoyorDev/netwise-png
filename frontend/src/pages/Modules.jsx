@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useProgress } from '../hooks/useProgress'
 import { Check, Lock } from 'lucide-react'
+import { getModuleImage } from '../lib/moduleImages'
 import styles from './Modules.module.css'
 
 export default function Modules() {
@@ -65,6 +66,9 @@ export default function Modules() {
 
             return (
               <div key={mod.id} className={`card ${styles.moduleCard} ${locked ? styles.locked : ''}`}>
+                {getModuleImage(mod) && (
+                  <img src={getModuleImage(mod)} alt="" className={styles.moduleImage} />
+                )}
                 <div className={`${styles.step} ${badge ? styles.stepDone : ''}`}>
                   {badge ? <Check size={16} strokeWidth={2.5} /> : idx + 1}
                 </div>

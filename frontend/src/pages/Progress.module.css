@@ -37,3 +37,19 @@
   margin-bottom: 1.125rem;
   letter-spacing: -0.01em;
 }
+
+.moduleCell {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 220px;
+  font-weight: 600;
+}
+.moduleImage {
+  width: 64px;
+  height: 42px;
+  object-fit: cover;
+  object-position: center;
+  border-radius: var(--radius-xs);
+  flex: 0 0 64px;
+}

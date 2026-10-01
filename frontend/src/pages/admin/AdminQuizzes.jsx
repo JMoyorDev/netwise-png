@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient'
+import { apiRequest } from '../../lib/api'
 import styles from './AdminQuizzes.module.css'
 
 const EMPTY_Q = { module_id: '', question: '', option_a: '', option_b: '', option_c: '', option_d: '', correct_answer: '' }
@@ -28,8 +29,9 @@ export default function AdminQuizzes() {
   // Load questions whenever selectedMod changes
   useEffect(() => {
     if (!selectedMod) return
-    supabase.from('quizzes').select('*').eq('module_id', selectedMod).order('id')
-      .then(({ data }) => setQuestions(data || []))
+    apiRequest(`/api/quizzes?module_id=${encodeURIComponent(selectedMod)}`)
+      .then(data => setQuestions(data || []))
+      .catch(error => setError(error.message))
   }, [selectedMod])
 
   function openCreate() {
@@ -80,25 +82,30 @@ export default function AdminQuizzes() {
       option_d:       form.option_d.trim() || null,
       correct_answer: form.correct_answer.trim(),
     }
-    let err
-    if (modal === 'create') {
-      ;({ error: err } = await supabase.from('quizzes').insert(payload))
-    } else {
-      ;({ error: err } = await supabase.from('quizzes').update(payload).eq('id', modal.id))
+    try {
+      await apiRequest(modal === 'create' ? '/api/quizzes' : `/api/quizzes/${modal.id}`, {
+        method: modal === 'create' ? 'POST' : 'PUT',
+        body: payload,
+      })
+      closeModal()
+      const data = await apiRequest(`/api/quizzes?module_id=${encodeURIComponent(selectedMod)}`)
+      setQuestions(data || [])
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setSaving(false)
     }
-    setSaving(false)
-    if (err) return setError(err.message)
-    closeModal()
-    // Refresh questions for the selected module
-    const { data } = await supabase.from('quizzes').select('*').eq('module_id', selectedMod).order('id')
-    setQuestions(data || [])
   }
 
   async function confirmDelete() {
-    await supabase.from('quizzes').delete().eq('id', deleteId)
-    setDeleteId(null)
-    const { data } = await supabase.from('quizzes').select('*').eq('module_id', selectedMod).order('id')
-    setQuestions(data || [])
+    try {
+      await apiRequest(`/api/quizzes/${deleteId}`, { method: 'DELETE' })
+      setDeleteId(null)
+      const data = await apiRequest(`/api/quizzes?module_id=${encodeURIComponent(selectedMod)}`)
+      setQuestions(data || [])
+    } catch (error) {
+      setError(error.message)
+    }
   }
 
   if (loading) return <div className="page-loading"><div className="spinner" /></div>

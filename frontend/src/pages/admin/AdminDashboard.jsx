@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../../lib/supabaseClient'
+import { apiRequest } from '../../lib/api'
 import { FileText, HelpCircle, Users, TrendingUp, ArrowRight } from 'lucide-react'
 import styles from './AdminDashboard.module.css'
 
@@ -20,19 +21,19 @@ export default function AdminDashboard() {
     async function load() {
       const [
         { count: modules },
-        { count: quizzes },
+        quizStats,
         { count: users },
         { count: progress },
         { data: recentUsers },
       ] = await Promise.all([
         supabase.from('modules').select('*',   { count: 'exact', head: true }),
-        supabase.from('quizzes').select('*',   { count: 'exact', head: true }),
+        apiRequest('/api/quizzes/count'),
         supabase.from('profiles').select('*',  { count: 'exact', head: true }),
         supabase.from('progress').select('*',  { count: 'exact', head: true }),
         supabase.from('profiles').select('id, full_name, email, role, created_at')
           .order('created_at', { ascending: false }).limit(5),
       ])
-      setStats({ modules: modules || 0, quizzes: quizzes || 0, users: users || 0, progress: progress || 0 })
+      setStats({ modules: modules || 0, quizzes: quizStats.count || 0, users: users || 0, progress: progress || 0 })
       setRecent(recentUsers || [])
       setLoading(false)
     }

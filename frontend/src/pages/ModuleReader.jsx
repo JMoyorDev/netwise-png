@@ -2,7 +2,9 @@ import { useEffect, useRef, useState, useCallback } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../context/AuthContext'
+import { apiRequest } from '../lib/api'
 import { Check, Award } from 'lucide-react'
+import { getModuleImage } from '../lib/moduleImages'
 import styles from './ModuleReader.module.css'
 
 function buildPngLessonContent(module) {
@@ -279,6 +281,7 @@ export default function ModuleReader() {
   const [loading, setLoading]         = useState(true)
   const [markingRead, setMarkingRead] = useState(false)
   const [readPercent, setReadPercent] = useState(0)
+  const [saveError, setSaveError]     = useState('')
 
   const contentRef = useRef(null)
 
@@ -302,15 +305,27 @@ export default function ModuleReader() {
     setReadPercent(Math.min(pct, 100))
   }, [])
 
+  useEffect(() => {
+    if (!module) return
+    handleScroll()
+    window.addEventListener('resize', handleScroll)
+    return () => window.removeEventListener('resize', handleScroll)
+  }, [module, handleScroll])
+
   async function markAsRead() {
     setMarkingRead(true)
-    if (progress) {
-      await supabase.from('progress').update({ module_read: true }).eq('id', progress.id)
-    } else {
-      await supabase.from('progress').insert({ user_id: user.id, module_id: parseInt(id), module_read: true })
+    setSaveError('')
+    try {
+      const data = await apiRequest('/api/progress/mark-read', {
+        method: 'POST',
+        body: { module_id: Number(id) },
+      })
+      setProgress(data)
+    } catch (error) {
+      setSaveError(error.message || 'Progress could not be saved. Please try again.')
+    } finally {
+      setMarkingRead(false)
     }
-    setProgress(p => ({ ...p, module_read: true }))
-    setMarkingRead(false)
   }
 
   if (loading) return <div className="page-loading"><div className="spinner" /></div>
@@ -343,6 +358,14 @@ export default function ModuleReader() {
         </p>
       </div>
 
+      {getModuleImage(module) && (
+        <img
+          src={getModuleImage(module)}
+          alt={`${module.title} lesson illustration`}
+          className={styles.lessonImage}
+        />
+      )}
+
       <div className={styles.objectiveBox}>
         <div className={styles.objectiveTitle}>Lesson objectives</div>
         <ul className={styles.objectiveList}>
@@ -365,6 +388,7 @@ export default function ModuleReader() {
         dangerouslySetInnerHTML={{ __html: buildPngLessonContent(module) }} />
 
       <div className={styles.actions}>
+        {saveError && <div className="alert alert-error" style={{ margin: 0 }}>{saveError}</div>}
         {!alreadyRead && (
           <button className="btn btn-primary" onClick={markAsRead}
             disabled={markingRead || readPercent < 80}

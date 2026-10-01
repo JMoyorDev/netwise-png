@@ -31,40 +31,34 @@ router.get('/all', requireAuth, requireAdmin, async (req, res) => {
 // Marks a module as read for the authenticated user.
 router.post('/mark-read', requireAuth, async (req, res) => {
   const { module_id } = req.body
-  if (!module_id) return res.status(400).json({ error: 'module_id is required.' })
+  const parsedModuleId = Number(module_id)
+  if (!Number.isInteger(parsedModuleId) || parsedModuleId < 1) {
+    return res.status(400).json({ error: 'A valid module_id is required.' })
+  }
 
   const userId = req.user.id
 
-  // Check if row exists
-  const { data: existing } = await supabase
+  const { data: existing, error: readError } = await supabase
     .from('progress')
-    .select('id, quiz_passed')
+    .select('quiz_passed, badge_earned, quiz_score')
     .eq('user_id', userId)
-    .eq('module_id', module_id)
+    .eq('module_id', parsedModuleId)
     .maybeSingle()
 
-  let result, error
-  if (existing) {
-    ;({ data: result, error } = await supabase
-      .from('progress')
-      .update({
-        module_read:  true,
-        badge_earned: existing.quiz_passed === true,
-      })
-      .eq('id', existing.id)
-      .select()
-      .single())
-  } else {
-    ;({ data: result, error } = await supabase
-      .from('progress')
-      .insert({
-        user_id:     userId,
-        module_id:   parseInt(module_id),
-        module_read: true,
-      })
-      .select()
-      .single())
-  }
+  if (readError) return res.status(500).json({ error: readError.message })
+
+  const { data: result, error } = await supabase
+    .from('progress')
+    .upsert({
+      user_id: userId,
+      module_id: parsedModuleId,
+      module_read: true,
+      quiz_score: existing?.quiz_score ?? null,
+      quiz_passed: existing?.quiz_passed ?? false,
+      badge_earned: existing?.badge_earned === true || existing?.quiz_passed === true,
+    }, { onConflict: 'user_id,module_id' })
+    .select()
+    .single()
 
   if (error) return res.status(500).json({ error: error.message })
   res.json(result)

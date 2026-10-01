@@ -191,11 +191,15 @@ It creates one static frontend service and one Node.js API service from this rep
 1. Push the repository to GitHub.
 2. In [Render](https://render.com), choose **New → Blueprint** and select the repository.
 3. Enter the environment variables when Render prompts for them:
-   - Frontend: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_URL`
+   - Frontend: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_URL`, `VITE_APP_URL`
    - Backend: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `FRONTEND_URL`
 4. Deploy both services.
 5. After the first deploy, set `VITE_API_URL` to the API service URL and `FRONTEND_URL` to the frontend service URL, then redeploy the frontend.
-6. In Supabase **Authentication → URL Configuration**, add the frontend URL to the allowed redirect URLs.
+6. Set `VITE_APP_URL` to the exact deployed frontend origin, without a trailing slash.
+7. In Supabase **Authentication → URL Configuration**:
+   - Set **Site URL** to the deployed frontend origin.
+   - Add the deployed frontend origin plus `/dashboard` and `/reset-password` to **Redirect URLs**.
+   - Keep `http://localhost:5173/**` only for local development. Remove any incorrect `http://localhost:3000` production fallback.
 
 Never commit `.env` files or expose `SUPABASE_SERVICE_ROLE_KEY` to the frontend.
 
