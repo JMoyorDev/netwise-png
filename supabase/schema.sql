@@ -13,10 +13,14 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   id          UUID          PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   email       VARCHAR(255)  NOT NULL UNIQUE,
   full_name   VARCHAR(100),
+  avatar_url  TEXT,
   role        VARCHAR(20)   NOT NULL DEFAULT 'user'
                             CHECK (role IN ('user', 'admin')),
   created_at  TIMESTAMPTZ   NOT NULL DEFAULT now()
 );
+
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS avatar_url TEXT;
 
 -- ── 2. modules ───────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS public.modules (
@@ -128,6 +132,11 @@ CREATE POLICY "Users: update own profile"
   ON public.profiles FOR UPDATE
   USING (id = auth.uid())
   WITH CHECK (id = auth.uid());
+
+REVOKE UPDATE ON TABLE public.profiles FROM anon, authenticated;
+REVOKE UPDATE (id, email, full_name, avatar_url, role, created_at)
+  ON TABLE public.profiles FROM anon, authenticated;
+GRANT UPDATE (full_name, avatar_url) ON TABLE public.profiles TO authenticated;
 
 CREATE POLICY "Users: insert own profile (sign-up trigger)"
   ON public.profiles FOR INSERT

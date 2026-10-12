@@ -2,18 +2,6 @@ import { createContext, useContext, useEffect, useState } from 'react'
 import { assertSupabaseReady, supabase } from '../lib/supabaseClient'
 
 const AuthContext = createContext(null)
-const PRODUCTION_API_URL = 'https://netwise-png-api.onrender.com'
-
-function getApiUrl() {
-  const configuredUrl = import.meta.env.VITE_API_URL?.trim()
-  const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-
-  if (configuredUrl && (isLocalhost || !/localhost|127\.0\.0\.1/.test(configuredUrl))) {
-    return configuredUrl.replace(/\/$/, '')
-  }
-
-  return isLocalhost ? (configuredUrl || 'http://localhost:3001') : PRODUCTION_API_URL
-}
 
 function formatAuthError(error, fallbackMessage) {
   const message = error?.message || ''
@@ -198,37 +186,33 @@ export function AuthProvider({ children }) {
     if (error) throw error
   }
 
-  async function getFreshSession() {
-    const { data, error } = await supabase.auth.refreshSession()
-    if (error) throw error
-    if (!data.session) throw new Error('Your session has expired. Please sign in again.')
-    return data.session
-  }
-
-  // Update display name and/or avatar_url via the backend API
+  // Profile edits use the authenticated Supabase client and the profiles RLS policy.
   async function updateProfile(fields) {
-    const API = getApiUrl()
-    const session = await getFreshSession()
-    const res = await fetch(`${API}/api/users/me`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${session.access_token}`,
-      },
-      body: JSON.stringify(fields),
-    })
-    if (!res.ok) {
-      const err = await res.json()
-      throw new Error(err.error || 'Failed to update profile.')
-    }
-    const updated = await res.json()
+    const allowedFields = ['full_name', 'avatar_url']
+    const updates = Object.fromEntries(
+      allowedFields
+        .filter(field => fields[field] !== undefined)
+        .map(field => [field, fields[field]])
+    )
+
+    if (!user?.id) throw new Error('Please sign in again to update your profile.')
+    if (Object.keys(updates).length === 0) throw new Error('No valid profile fields provided.')
+
+    const { data: updated, error } = await supabase
+      .from('profiles')
+      .update(updates)
+      .eq('id', user.id)
+      .select('id, full_name, email, role, avatar_url, created_at')
+      .single()
+
+    if (error) throw error
     setProfile(updated)
     return updated
   }
 
   // Upload an avatar image to Supabase Storage and return the public URL
   async function uploadAvatar(file) {
-    await getFreshSession()
+    if (!user?.id) throw new Error('Please sign in again to upload a profile picture.')
     const ext  = file.name.split('.').pop()
     const path = `${user.id}/avatar.${ext}`
     const { error: uploadError } = await supabase.storage

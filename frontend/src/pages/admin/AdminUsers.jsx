@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../../lib/supabaseClient'
+import { apiRequest } from '../../lib/api'
 import { useAuth } from '../../context/AuthContext'
 import styles from './AdminUsers.module.css'
 
@@ -37,9 +38,17 @@ export default function AdminUsers() {
   async function toggleRole(u) {
     const newRole = u.role === 'admin' ? 'user' : 'admin'
     setActionLoading(u.id)
-    await supabase.from('profiles').update({ role: newRole }).eq('id', u.id)
-    await fetchUsers()
-    setActionLoading(null)
+    try {
+      await apiRequest(`/api/users/${u.id}/role`, {
+        method: 'PUT',
+        body: { role: newRole },
+      })
+      await fetchUsers()
+    } catch (error) {
+      window.alert(error.message || 'Could not update this user role.')
+    } finally {
+      setActionLoading(null)
+    }
   }
 
   async function confirmDelete() {
