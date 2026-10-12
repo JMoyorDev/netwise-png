@@ -24,7 +24,12 @@ app.use((req, _res, next) => {
 })
 
 // ── Routes ────────────────────────────────────────────────────────────────────
-app.get('/api/health', (_req, res) => res.json({ status: 'ok', service: 'NetWise PNG API' }))
+app.get('/api/health', (_req, res) => res.json({
+  status: 'ok',
+  service: 'NetWise PNG API',
+  revision: process.env.RENDER_GIT_COMMIT || null,
+  supabaseProject: new URL(process.env.SUPABASE_URL).host,
+}))
 
 app.use('/api/modules',  modulesRouter)
 app.use('/api/quizzes',  quizzesRouter)
