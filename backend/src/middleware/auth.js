@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase.js'
+import { supabase, supabaseAuth } from '../lib/supabase.js'
 
 /**
  * requireAuth — verifies the Supabase JWT using Supabase Auth.
@@ -13,7 +13,7 @@ export async function requireAuth(req, res, next) {
 
   const token = authHeader.slice(7)
 
-  const { data: { user }, error } = await supabase.auth.getUser(token)
+  const { data: { user }, error } = await supabaseAuth.auth.getUser(token)
   if (error || !user) {
     console.error('[requireAuth] getUser failed:', error?.message)
     return res.status(401).json({ error: 'Invalid or expired token.' })
